@@ -1,0 +1,27 @@
+[Unit]
+Description=rute (router LLM pribadi)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=rute
+Group=rute
+Environment=RUTE_CONFIG=/var/lib/rute/rute.config.json
+Environment=RUTE_DATA=/var/lib/rute/data
+ExecStart=/opt/rute/node/bin/node /opt/rute/app/rute.mjs
+Restart=always
+RestartSec=3
+# waktu restart rute nyelesaiin request yang lagi jalan dulu (maks 60 detik), baru berhenti
+TimeoutStopSec=90
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/rute
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

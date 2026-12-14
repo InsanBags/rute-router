@@ -1,0 +1,19 @@
+# rute: HTTPS otomatis (Let's Encrypt) di depan rute yang jalan di 127.0.0.1:20200.
+# __HOST__ harus nunjuk ke IP publik __IP__: alamat sslip.io otomatis, domain sendiri lewat record A.
+{
+	# Blok ini cuma kepake kalau IP publik nempel langsung di interface server. Caddy jadi cuma dengar
+	# di IP publik, biar ga bentrok sama program lain yang udah pakai port 80 di 127.0.0.1 (misal Apache).
+	# Di cloud yang pakai NAT, IP publiknya ga ada di server, jadi installer ngebuang blok ini.
+	default_bind __IP__
+}
+
+__HOST__ {
+	reverse_proxy 127.0.0.1:20200 {
+		# stream (SSE) langsung diteruskan, ga ditahan
+		flush_interval -1
+		# rute lagi restart: request baru ditahan dan dicoba lagi sampai rute nyala (maks 75 detik,
+		# lebih lama dari drain rute yang maks 60 detik), ga langsung dibalas 502
+		lb_try_duration 75s
+		lb_try_interval 250ms
+	}
+}

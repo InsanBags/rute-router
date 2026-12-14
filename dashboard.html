@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>rute</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--fg:#15171c;--mut:#68707d;--line:#e2e5ea;--ok:#1a7f37;--warn:#a35a00;--bad:#c42b2b;--acc:#2f5bd3;--chip:#eef1f5;--in:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1014;--card:#161920;--fg:#e7e9ed;--mut:#98a0ac;--line:#252a33;--ok:#3fb950;--warn:#e0a33a;--bad:#f2564d;--acc:#7ea4ff;--chip:#1e232c;--in:#0f1217}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:18px 22px 4px}
+h1{font-size:21px;margin:0;letter-spacing:-.01em}
+.mut{color:var(--mut)}
+main{padding:8px 22px 40px;max-width:1500px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;margin:10px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h2{border:0;padding:0 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 16px;overflow:auto}
+h2{font-size:13px;font-weight:600;margin:0;padding:10px 12px;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
+tr:last-child>td{border-bottom:0}
+th{color:var(--mut);font-weight:500;font-size:12px}
+.n{text-align:right}
+.pill{display:inline-block;padding:0 8px;border-radius:99px;font-size:12px;line-height:20px;background:var(--chip)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.sub>td{padding:0 10px 8px 22px;background:var(--bg)}
+.sub table th,.sub table td{padding:4px 8px;font-size:12.5px}
+details>summary{cursor:pointer;color:var(--acc);padding:6px 0;font-size:12.5px}
+.err{max-width:460px;overflow:hidden;text-overflow:ellipsis}
+code{font:12px ui-monospace,Consolas,monospace;background:var(--chip);padding:1px 5px;border-radius:5px}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.row>label{min-width:72px;color:var(--mut);font-size:12.5px}
+.val{font:13px ui-monospace,Consolas,monospace;background:var(--chip);padding:5px 8px;border-radius:6px;word-break:break-all;flex:1;min-width:200px}
+input[type=text],input[type=password],input[type=url],textarea{font:13px ui-monospace,Consolas,monospace;background:var(--in);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
+textarea{min-height:52px;resize:vertical}
+.f{margin:0 0 9px}
+.f>span{display:block;font-size:12.5px;color:var(--mut);margin:0 0 3px}
+button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:6px;padding:4px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;padding:7px 16px;font-size:13px}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.55;cursor:default}
+.msg{font-size:13px;margin:8px 0 0;white-space:pre-wrap}
+#login{display:none;max-width:520px}
+#foot{font-size:12px}
+.hint{font-size:12px;color:var(--mut);margin:4px 0 0}
+</style>
+</head>
+<body>
+<header><h1>rute</h1><span class="mut" id="meta">memuat...</span></header>
+<main>
+  <div class="card" id="login">
+    <h2>Masuk</h2>
+    <div class="f"><span>Admin key (lihat pakai <code>node rute.mjs key</code>)</span><input type="password" id="adminKey" autocomplete="off"></div>
+    <button class="pri" id="loginBtn">Masuk</button>
+    <div class="msg bad" id="loginMsg"></div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="grid2">
+      <div class="card">
+        <h2>Endpoint kita</h2>
+        <div class="row"><label>Base URL</label><span class="val" id="baseUrl"></span><button data-copy="baseUrl">Salin</button></div>
+        <div class="row"><label>API key</label><span class="val" id="apiKey"></span><button id="showKey">Lihat</button><button data-copy="apiKey">Salin</button></div>
+        <p class="hint">Pasang dua ini di agent (format OpenAI). Klien format Anthropic pakai base URL yang sama tanpa <code>/v1</code>.
+          Nama model: ambil dari tabel Model di bawah, misal <code>deepseek-v4.1-flash-1017</code>.</p>
+      </div>
+      <div class="card">
+        <h2>Tambah platform</h2>
+        <form id="addForm" autocomplete="off">
+          <div class="f"><span>Base URL</span><input type="url" id="fBase" placeholder="https://api.contoh.com/v1" required></div>
+          <div class="f"><span>API key (kosongin kalau platform-nya ga butuh key)</span><input type="password" id="fKey" placeholder="sk-..."></div>
+          <details><summary>Opsi tambahan</summary>
+            <div class="f"><span>Nama (opsional, default dari nama domain)</span><input type="text" id="fName" placeholder="misal contoh"></div>
+            <div class="f"><label><input type="checkbox" id="fFree"> Pakai model gratis aja (yang namanya ada "free"), biar saldo di key ini ga kepake</label></div>
+            <div class="f"><span>Model manual (kalau platform ga punya daftar model; pisah pakai koma)</span><textarea id="fModels" placeholder="deepseek-v4.1-flash-1017"></textarea></div>
+          </details>
+          <button class="pri" type="submit" id="addBtn">Simpan</button>
+          <span class="hint">Base URL yang udah ada: key-nya ditambahin ke platform itu (dirotasi).</span>
+          <div class="msg" id="addMsg"></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+    <section><h2>Platform</h2><table id="prov"></table></section>
+    <section>
+      <h2>Model <span class="mut" id="mcount"></span></h2>
+      <div style="padding:8px 12px 0">
+        <div class="f"><span>Filter model: cuma model yang namanya ada kata ini yang muncul dan bisa dipakai agent (pisah pakai koma). Bisa pakai versi minimal, misal <code>glm&gt;=5.2</code>. Kosongin = semua model.</span>
+          <div class="row" style="margin:0"><input type="text" id="mallow" placeholder="misal deepseek, glm>=5.2" style="flex:1;width:auto"><button id="mallowBtn">Simpan filter</button></div>
+          <div class="msg" id="mallowMsg"></div>
+        </div>
+        <input type="text" id="mfilter" placeholder="cari model, misal deepseek">
+      </div>
+      <table id="models"></table>
+    </section>
+    <section><h2>Request terakhir</h2><table id="recent"></table></section>
+    <p class="mut" id="foot"></p>
+  </div>
+</main>
+<script>
+const LS = 'rute-admin';
+let ADMIN = localStorage.getItem(LS) || '';
+let LAST = null, GROUPS = null, GROUPS_VER = undefined, SHOWKEY = false;
+const ARMED = new Map();
+const OPEN = new Set();
+const $ = (id) => document.getElementById(id);
+document.addEventListener('toggle', (e) => {
+  const id = e.target && e.target.dataset && e.target.dataset.pid;
+  if (!id) return;
+  if (e.target.open) OPEN.add(id); else OPEN.delete(id);
+}, true);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (n) => (n || 0).toLocaleString('id-ID');
+const tok = (n) => { n = n || 0; return n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n); };
+const pct = (a, b) => (b ? Math.round((a * 100) / b) + '%' : '-');
+const avg = (b) => (b.req ? Math.round(b.ms / b.req) + ' ms' : '-');
+const dur = (s) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? h + ' jam ' + m + ' mnt' : m ? m + ' mnt' : s + ' dtk'; };
+const time = (t) => new Date(t).toLocaleTimeString('id-ID', { hour12: false });
+function until(t, nowSrv) {
+  const left = Math.max(0, Math.round((t - nowSrv) / 1000));
+  if (left < 120) return left + ' dtk lagi';
+  const d = new Date(t);
+  const sameDay = new Date().toDateString() === d.toDateString();
+  return 'sampai ' + (sameDay ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ') + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+async function api(path, body) {
+  const opt = { headers: {}, cache: 'no-store' };
+  if (ADMIN) opt.headers['x-rute-admin'] = ADMIN;
+  if (body) { opt.method = 'POST'; opt.headers['content-type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  const r = await fetch(path, opt);
+  if (r.status === 401) { showLogin(ADMIN ? 'Admin key salah.' : ''); throw new Error('butuh admin key'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.ok === false) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+function showLogin(msg) {
+  $('login').style.display = 'block';
+  $('app').hidden = true;
+  $('loginMsg').textContent = msg || '';
+  $('meta').textContent = 'butuh admin key';
+}
+$('loginBtn').onclick = () => {
+  ADMIN = $('adminKey').value.trim();
+  localStorage.setItem(LS, ADMIN);
+  $('login').style.display = 'none';
+  tick();
+};
+$('adminKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
+
+function copy(text, btn) {
+  const done = () => { const o = btn.textContent; btn.textContent = 'Tersalin'; setTimeout(() => (btn.textContent = o), 1200); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea');
+  t.value = text; document.body.appendChild(t); t.select();
+  try { document.execCommand('copy'); done(); } catch {}
+  t.remove();
+}
+const fullBase = () => ((LAST && LAST.conn.publicUrl) || location.origin) + '/v1';
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-copy]');
+  if (!b) return;
+  copy(b.dataset.copy === 'baseUrl' ? fullBase() : (LAST && LAST.conn.apiKey) || '', b);
+});
+$('showKey').onclick = () => { SHOWKEY = !SHOWKEY; $('showKey').textContent = SHOWKEY ? 'Sembunyi' : 'Lihat'; if (LAST) renderConn(LAST); };
+
+$('addForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('addBtn'), msg = $('addMsg');
+  btn.disabled = true; msg.className = 'msg mut'; msg.textContent = 'Ngecek platform dan baca daftar modelnya...';
+  try {
+    const r = await api('/api/platforms', { baseUrl: $('fBase').value, key: $('fKey').value, name: $('fName').value, freeOnly: $('fFree').checked, models: $('fModels').value });
+    msg.className = 'msg ok';
+    const what = r.added === 'platform' ? 'Platform baru "' + r.id + '"' : 'Key ditambah ke "' + r.id + '" (sekarang ' + r.nkeys + ' key)';
+    msg.textContent = what + ' tersimpan. ' + r.nmodels + ' model, jadi ' + r.ngroups + ' nama model' + (r.listed ? '' : ' (dari isian manual)') + '.\n' +
+      (r.names.length ? 'Contoh nama buat agent: ' + r.names.slice(0, 8).join(', ') : '');
+    $('fKey').value = ''; $('fModels').value = '';
+    GROUPS_VER = undefined;
+    tick();
+  } catch (err) {
+    msg.className = 'msg bad'; msg.textContent = err.message;
+  } finally { btn.disabled = false; }
+});
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id, h = b.dataset.h || '';
+  const k = act + '|' + id + '|' + h;
+  if (act !== 'refresh' && !(ARMED.get(k) > Date.now())) { ARMED.set(k, Date.now() + 4000); if (LAST) render(LAST); return; }
+  ARMED.delete(k);
+  b.disabled = true;
+  try {
+    if (act === 'refresh') { const r = await api('/api/platforms/refresh', { id }); flash(id + ': ' + r.nmodels + ' model, ' + r.ngroups + ' nama model.'); }
+    else { await api('/api/platforms/delete', { id, h }); flash(h ? 'Key dihapus dari ' + id + '.' : 'Platform ' + id + ' dihapus.'); }
+    GROUPS_VER = undefined;
+    tick();
+  } catch (err) { flash(err.message, true); b.disabled = false; }
+});
+function flash(t, bad) { const m = $('addMsg'); m.className = 'msg ' + (bad ? 'bad' : 'ok'); m.textContent = t; }
+const armed = (act, id, h) => ARMED.get(act + '|' + id + '|' + (h || '')) > Date.now();
+
+function provStatus(p, nowSrv) {
+  if (!p.enabled) return '<span class="pill mut">mati</span>';
+  if (!p.usable) return '<span class="pill warn">' + esc(p.why) + '</span>';
+  if (p.ready) return '<span class="pill ok">siap</span>' + (p.cooling ? ' <span class="mut">' + p.cooling + ' key istirahat</span>' : '');
+  if (p.cooling === p.nkeys) {
+    const k = p.keys.filter((x) => x.until).sort((a, b) => a.until - b.until)[0];
+    return '<span class="pill bad">istirahat</span>' + (k ? ' <span class="mut">' + esc(k.why) + ', ' + until(k.until, nowSrv) + '</span>' : '');
+  }
+  return '<span class="pill warn">penuh</span>';
+}
+function provRow(p, nowSrv) {
+  const t = p.today;
+  const busy = armed('del', p.id);
+  let h = '<tr><td><b>' + esc(p.id) + '</b> <span class="mut">' + esc(p.host) + (p.format === 'anthropic' ? ' · anthropic' : '') + (p.freeOnly ? ' · gratis aja' : '') + '</span></td>' +
+    '<td>' + provStatus(p, nowSrv) + '</td>' +
+    '<td class="n">' + (p.anonymous && !p.nkeys ? 'tanpa key' : p.ready + '/' + p.nkeys) + '</td>' +
+    '<td class="n">' + num(p.ngroups) + '</td>' +
+    '<td class="n">' + p.inflight + '</td>' +
+    '<td class="n">' + num(t.req) + '</td>' +
+    '<td class="n">' + (t.err ? '<span class="bad">' + num(t.err) + '</span>' : '0') + '</td>' +
+    '<td class="n">' + tok(t.in + t.cached + t.cw) + ' / ' + tok(t.out) + '</td>' +
+    '<td class="n">' + avg(t) + '</td>' +
+    '<td><button data-act="refresh" data-id="' + esc(p.id) + '" title="baca ulang daftar model">cek ulang</button> ' +
+    '<button class="danger" data-act="del" data-id="' + esc(p.id) + '">' + (busy ? 'yakin hapus?' : 'hapus') + '</button></td></tr>';
+  if (p.keys.length) {
+    let k = '<tr><th>Key</th><th>Status</th><th class="n">Jalan</th><th class="n">Req</th><th class="n">OK</th><th class="n">Gagal</th><th>Catatan</th><th></th></tr>';
+    for (const s of p.keys) {
+      const cls = s.state === 'siap' ? 'ok' : s.state === 'cooldown' ? 'bad' : 'warn';
+      const label = s.state === 'cooldown' ? 'istirahat' : s.state;
+      const notes = [];
+      if (s.cool) notes.push(esc(s.why) + ', ' + until(s.until, nowSrv));
+      for (const m of s.mcool) notes.push(esc(m.m) + ': ' + esc(m.why || 'istirahat') + ', ' + until(m.until, nowSrv));
+      if (s.lastErr) notes.push('error ' + dur(s.lastErrAgo || 0) + ' lalu: ' + esc(s.lastErr));
+      const note = notes.join(' · ');
+      const del = s.label === 'anon' ? '' : '<button class="danger" data-act="del" data-id="' + esc(p.id) + '" data-h="' + esc(s.h) + '">' + (armed('del', p.id, s.h) ? 'yakin?' : 'hapus key') + '</button>';
+      k += '<tr><td><code>' + esc(s.label) + '</code></td><td><span class="pill ' + cls + '">' + label + '</span></td><td class="n">' + s.inflight + '</td><td class="n">' + num(s.reqs) + '</td><td class="n">' + num(s.ok) + '</td><td class="n">' + num(s.errs) + '</td><td class="err" title="' + note.replace(/<[^>]+>/g, '') + '">' + note + '</td><td>' + del + '</td></tr>';
+    }
+    h += '<tr class="sub"><td colspan="10"><details data-pid="' + esc(p.id) + '"' + (OPEN.has(p.id) ? ' open' : '') + '><summary>' + p.nkeys + ' key · ' + num(p.nmodels) + ' model · ' + esc(p.baseUrl) + '</summary><table>' + k + '</table></details></td></tr>';
+  }
+  return h;
+}
+
+function renderConn(d) {
+  $('baseUrl').textContent = fullBase();
+  const k = d.conn.apiKey || '';
+  $('apiKey').textContent = !k ? '(belum ada, isi server.apiKeys di config)' : SHOWKEY ? k : k.slice(0, 7) + '••••••••' + k.slice(-4);
+}
+
+function renderModels() {
+  if (!GROUPS) return;
+  const q = $('mfilter').value.trim().toLowerCase();
+  const list = GROUPS.groups.filter((g) => !q || g.name.includes(q) || g.platforms.some((p) => p.model.toLowerCase().includes(q)));
+  const allow = (LAST && LAST.conn.modelFilter) || [];
+  $('mcount').textContent = '(' + num(GROUPS.count) + ' nama' + (q ? ', ' + num(list.length) + ' cocok' : '') + (allow.length ? ', filter: ' + allow.join(', ') : '') + ')';
+  let m = '<tr><th>Nama model buat agent</th><th class="n">Platform</th><th>Di platform</th></tr>';
+  for (const g of list.slice(0, 300)) {
+    const where = g.platforms.map((p) => esc(p.id) + ' <span class="mut">(' + esc(p.model) + ')</span>').join(', ');
+    m += '<tr><td><code>' + esc(g.name) + '</code></td><td class="n">' + (g.n > 1 ? '<b>' + g.n + '</b>' : g.n) + '</td><td class="err" title="' + esc(g.platforms.map((p) => p.id + ' (' + p.model + ')').join(', ')) + '">' + where + '</td></tr>';
+  }
+  if (list.length > 300) m += '<tr><td colspan="3" class="mut">' + num(list.length - 300) + ' lagi, pakai kotak cari</td></tr>';
+  if (!list.length) m += '<tr><td colspan="3" class="mut">' + (GROUPS.count ? 'ga ada yang cocok' : 'belum ada platform, tambah dulu di atas') + '</td></tr>';
+  $('models').innerHTML = m;
+}
+$('mfilter').addEventListener('input', renderModels);
+
+let ALLOW_DIRTY = false;
+$('mallow').addEventListener('input', () => { ALLOW_DIRTY = true; });
+$('mallow').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('mallowBtn').click(); });
+$('mallowBtn').onclick = async () => {
+  const btn = $('mallowBtn'), msg = $('mallowMsg');
+  btn.disabled = true;
+  try {
+    const r = await api('/api/settings', { modelFilter: $('mallow').value });
+    ALLOW_DIRTY = false;
+    $('mallow').value = r.modelFilter.join(', ');
+    msg.className = 'msg ok';
+    msg.textContent = r.modelFilter.length
+      ? 'Tersimpan. Sekarang ' + r.ngroups + ' nama model yang bisa dipakai, sisanya disembunyiin dan ditolak.'
+      : 'Filter dikosongin. Semua model bisa dipakai lagi (' + r.ngroups + ' nama model).';
+    GROUPS_VER = undefined;
+    tick();
+  } catch (err) {
+    msg.className = 'msg bad'; msg.textContent = err.message;
+  } finally { btn.disabled = false; }
+};
+function renderAllow(d) {
+  if (ALLOW_DIRTY || document.activeElement === $('mallow')) return;
+  $('mallow').value = (d.conn.modelFilter || []).join(', ');
+}
+
+function render(d) {
+  const T = d.total;
+  const inAll = T.in + T.cached + T.cw;
+  const inflight = d.providers.reduce((a, p) => a + p.inflight, 0);
+  const usable = d.providers.filter((p) => p.usable);
+  $('meta').textContent = 'v' + d.version + ' · nyala ' + dur(d.uptime) + ' · ' + usable.length + ' platform · data tanggal ' + d.day;
+  renderConn(d);
+  renderAllow(d);
+  const kp = [
+    ['Request hari ini', num(T.req)],
+    ['Sukses', pct(T.ok, T.req)],
+    ['Platform siap', usable.filter((p) => p.ready).length + '/' + usable.length],
+    ['Token masuk', tok(inAll)],
+    ['Cache hit', pct(T.cached, inAll)],
+    ['Token keluar', tok(T.out)],
+    ['Lagi jalan', num(inflight)],
+    ['Rata-rata', avg(T)],
+  ];
+  $('kpis').innerHTML = kp.map(([k, v]) => '<div class="kpi"><b>' + v + '</b><span>' + k + '</span></div>').join('');
+
+  let h = '<tr><th>Platform</th><th>Status</th><th class="n">Key siap</th><th class="n">Nama model</th><th class="n">Jalan</th><th class="n">Req</th><th class="n">Gagal</th><th class="n">Token in / out</th><th class="n">Rata-rata</th><th></th></tr>';
+  for (const p of d.providers) h += provRow(p, d.now);
+  if (!d.providers.length) h += '<tr><td colspan="10" class="mut">belum ada platform. Isi base URL + API key di form "Tambah platform".</td></tr>';
+  $('prov').innerHTML = h;
+
+  let r = '<tr><th>Jam</th><th>Model</th><th>Lewat</th><th>Status</th><th class="n">ms</th><th class="n">In (cache) / out</th><th class="n">Coba</th><th>Keterangan</th></tr>';
+  for (const x of d.recent) {
+    const st = x.ok ? '<span class="pill ok">' + x.status + '</span>' : '<span class="pill bad">' + (x.status || 'x') + '</span>';
+    const via = x.provider ? esc(x.provider) + ' <span class="mut">' + esc(x.upModel) + ' ' + esc(x.key || '') + '</span>' : '<span class="mut">-</span>';
+    const note = [x.path ? 'jalur: ' + x.path.join(' > ') : '', x.err || ''].filter(Boolean).join(' · ');
+    r += '<tr><td>' + time(x.t) + '</td><td>' + esc(x.model) + (x.stream ? ' <span class="mut">stream</span>' : '') + '</td><td>' + via + '</td><td>' + st + '</td><td class="n">' + num(x.ms) + '</td><td class="n">' + tok((x.in || 0) + (x.cached || 0) + (x.cw || 0)) + ' (' + tok(x.cached) + ') / ' + tok(x.out) + '</td><td class="n">' + x.tries + '</td><td class="err" title="' + esc(note) + '">' + esc(note) + '</td></tr>';
+  }
+  if (!d.recent.length) r += '<tr><td colspan="8" class="mut">belum ada request</td></tr>';
+  $('recent').innerHTML = r;
+
+  const combos = Object.entries(d.combos).map(([k, v]) => '<code>' + esc(k) + '</code> = ' + esc(v.targets.join(' > '))).join(' &nbsp; ');
+  const aliases = Object.entries(d.aliases).map(([k, v]) => '<code>' + esc(k) + '</code> &rarr; ' + esc(v)).join(' &nbsp; ');
+  $('foot').innerHTML = 'Pembagian: ' + (d.conn.strategy === 'roundrobin' ? 'gantian rata, satu percakapan tetap di platform yang sama' : 'berurutan') +
+    (combos ? '<br>Combo: ' + combos : '') + (aliases ? '<br>Alias: ' + aliases : '') +
+    '<br>Config: <code>' + esc(d.configPath) + '</code>' + (d.reloadedAt ? ' (berubah terakhir ' + time(d.reloadedAt) + ')' : '');
+}
+
+async function tick() {
+  try {
+    const d = await api('/api/stats');
+    LAST = d;
+    $('login').style.display = 'none';
+    $('app').hidden = false;
+    render(d);
+    if (GROUPS_VER !== d.reloadedAt) {
+      GROUPS_VER = d.reloadedAt;
+      GROUPS = await api('/api/models');
+      renderModels();
+    }
+  } catch (e) {
+    if (e.message !== 'butuh admin key') $('meta').textContent = 'gagal ambil data: ' + e.message + ' (rute masih jalan?)';
+  }
+}
+tick();
+setInterval(tick, 3000);
+</script>
+</body>
+</html>
